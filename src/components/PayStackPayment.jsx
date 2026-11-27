@@ -431,7 +431,12 @@ const PayStackPayment = ({ email, amount, metadata, onSuccess, onClose }) => {
                         item.color !== "Not specified" &&
                         ` - Color: ${item.color}`}
                     </span>
-                    <span className="text-white ml-2">
+                    <span className="text-white ml-2 text-right">
+                      {item.full_price > item.price && (
+                        <span className="block text-slate-500 line-through">
+                          {formatter.format(item.full_price * item.quantity)}
+                        </span>
+                      )}
                       {formatter.format(item.total)}
                     </span>
                   </div>

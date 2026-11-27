@@ -61,9 +61,19 @@ export default function CheckoutPage() {
     (total, item) => total + (item?.price || 0) * (item?.quantity || 0),
     0,
   );
+  const fullSubtotal = cartItems.reduce(
+    (total, item) =>
+      total + (item?.fullPrice ?? item?.price ?? 0) * (item?.quantity || 0),
+    0,
+  );
   const discountAmount = Math.min(appliedCoupon?.discountAmount || 0, subtotal);
   const totalAmount =
     subtotal - discountAmount + (selectedShipping?.cost || 0);
+  const totalSavings =
+    fullSubtotal -
+    subtotal +
+    discountAmount +
+    (selectedShipping?.originalCost ?? 0);
   const totalQty = cartItems.reduce((t, i) => t + (i?.quantity || 0), 0);
 
   const nigerianStates = getNigerianStates();
@@ -218,6 +228,7 @@ export default function CheckoutPage() {
         name: item.name,
         quantity: item.quantity,
         price: item.price,
+        full_price: item.fullPrice ?? item.price,
         total: item.price * item.quantity,
         color: item.selectedColor || "Not specified",
         size: item.selectedSize || "Not specified",
@@ -803,7 +814,12 @@ export default function CheckoutPage() {
                           )}
                         </div>
                       </div>
-                      <p className="text-sm font-bold text-slate-800 font-poppins flex-shrink-0">
+                      <p className="text-sm font-bold text-slate-800 font-poppins flex-shrink-0 text-right">
+                        {item.fullPrice > item.price && (
+                          <span className="block text-xs font-normal text-slate-400 line-through">
+                            {fmt(item.fullPrice * item.quantity)}
+                          </span>
+                        )}
                         {fmt(item.price * item.quantity)}
                       </p>
                     </li>
@@ -873,9 +889,16 @@ export default function CheckoutPage() {
 
               {/* Totals */}
               <div className="bg-slate-50 px-5 py-4 space-y-2">
-                <div className="flex justify-between text-sm font-poppins text-slate-500">
+                <div className="flex justify-between items-end text-sm font-poppins text-slate-500">
                   <span>Subtotal</span>
-                  <span>{fmt(subtotal)}</span>
+                  <span className="text-right">
+                    {fullSubtotal > subtotal && (
+                      <span className="block text-xs text-slate-400 line-through">
+                        {fmt(fullSubtotal)}
+                      </span>
+                    )}
+                    {fmt(subtotal)}
+                  </span>
                 </div>
                 {discountAmount > 0 && (
                   <div className="flex justify-between text-sm font-poppins text-green-600">
@@ -908,6 +931,11 @@ export default function CheckoutPage() {
                     {fmt(totalAmount)}
                   </span>
                 </div>
+                {totalSavings > 0 && (
+                  <p className="text-right text-xs font-semibold text-green-600 font-poppins">
+                    You're saving {fmt(totalSavings)} on this order
+                  </p>
+                )}
               </div>
             </div>
 

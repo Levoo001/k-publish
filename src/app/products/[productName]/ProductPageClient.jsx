@@ -24,6 +24,13 @@ const DEFAULT_SIZES = [
   "24",
 ];
 
+const WasPrice = ({ full, now }) =>
+  Number(full) > Number(now) ? (
+    <span className="ml-1 font-normal text-slate-400 line-through">
+      ₦{Number(full).toLocaleString()}
+    </span>
+  ) : null;
+
 export default function ProductPageClient({ product }) {
   const router = useRouter();
   const { openCart } = useCart();
@@ -346,6 +353,7 @@ export default function ProductPageClient({ product }) {
               <span className="font-semibold text-slate-700">
                 ₦{(Number(product.price) || 0).toLocaleString()}
               </span>
+              <WasPrice full={product.fullPrice} now={product.price} />
               .{" "}
               {product.extraColorPrice ? (
                 <>
@@ -353,6 +361,10 @@ export default function ProductPageClient({ product }) {
                   <span className="font-semibold text-slate-700">
                     ₦{Number(product.extraColorPrice).toLocaleString()}
                   </span>
+                  <WasPrice
+                    full={product.fullExtraColorPrice}
+                    now={product.extraColorPrice}
+                  />
                   .
                 </>
               ) : null}
@@ -529,12 +541,20 @@ export default function ProductPageClient({ product }) {
               </div>
               {isMultiColor && (
                 <p className="text-xs sm:text-sm text-slate-500 font-poppins -mt-2">
-                  ₦{unitPrice.toLocaleString()} Includes the skirt + 1 top.
-                  {product.extraColorPrice
-                    ? ` Each extra top costs ₦${Number(
-                        product.extraColorPrice,
-                      ).toLocaleString()}.`
-                    : ""}
+                  ₦{unitPrice.toLocaleString()}
+                  <WasPrice full={fullUnitPrice} now={unitPrice} /> Includes the
+                  skirt + 1 top.
+                  {product.extraColorPrice ? (
+                    <>
+                      {" "}Each extra top costs ₦
+                      {Number(product.extraColorPrice).toLocaleString()}
+                      <WasPrice
+                        full={product.fullExtraColorPrice}
+                        now={product.extraColorPrice}
+                      />
+                      .
+                    </>
+                  ) : null}
                 </p>
               )}
               {hasAddOn && (
@@ -543,7 +563,12 @@ export default function ProductPageClient({ product }) {
                     {addOnSelected ? (
                       <>
                         Includes {product.addOnName} (+₦
-                        {(Number(product.addOnPrice) || 0).toLocaleString()})
+                        {(Number(product.addOnPrice) || 0).toLocaleString()}
+                        <WasPrice
+                          full={product.fullAddOnPrice}
+                          now={product.addOnPrice}
+                        />
+                        )
                       </>
                     ) : (
                       <>
@@ -563,7 +588,12 @@ export default function ProductPageClient({ product }) {
                     <span className="text-xs sm:text-sm font-poppins text-slate-700">
                       Add {product.addOnName}{" "}
                       <span className="text-slate-400">
-                        (+₦{(Number(product.addOnPrice) || 0).toLocaleString()})
+                        (+₦{(Number(product.addOnPrice) || 0).toLocaleString()}
+                        <WasPrice
+                          full={product.fullAddOnPrice}
+                          now={product.addOnPrice}
+                        />
+                        )
                       </span>
                     </span>
                   </label>
@@ -721,7 +751,12 @@ export default function ProductPageClient({ product }) {
                     <span className="text-xs sm:text-sm font-poppins text-slate-700">
                       Add {product.addOnName}{" "}
                       <span className="text-slate-400">
-                        (+₦{(Number(product.addOnPrice) || 0).toLocaleString()})
+                        (+₦{(Number(product.addOnPrice) || 0).toLocaleString()}
+                        <WasPrice
+                          full={product.fullAddOnPrice}
+                          now={product.addOnPrice}
+                        />
+                        )
                       </span>
                     </span>
                   </label>

@@ -193,7 +193,7 @@ function generateOrderConfirmationEmail(orderData) {
               ${item.color && item.color !== "Not specified" ? `<span style="color:#aaa;font-size:11px;">${item.size && item.size !== "Not specified" ? " &nbsp;·&nbsp; " : ""}Colour: ${item.color}</span>` : ""}
             </td>
             <td style="text-align:center;color:#888;">${item.quantity}</td>
-            <td style="text-align:right;color:#333;">&#8358;${(item.price || 0).toLocaleString()}</td>
+            <td style="text-align:right;color:#333;">${item.full_price > item.price ? `<s style="color:#aaa;font-size:11px;">&#8358;${item.full_price.toLocaleString()}</s><br>` : ""}&#8358;${(item.price || 0).toLocaleString()}</td>
           </tr>`).join("")}
         </tbody>
       </table>
@@ -310,7 +310,7 @@ function generateAdminNotificationEmail(orderData) {
                 <td>${item.size && item.size !== "Not specified" ? item.size : "—"}</td>
                 <td>${item.color && item.color !== "Not specified" ? item.color : "—"}</td>
                 <td>${item.quantity}</td>
-                <td>₦${(item.price || 0).toLocaleString()}</td>
+                <td>${item.full_price > item.price ? `<s style="color:#aaa;">₦${item.full_price.toLocaleString()}</s> ` : ""}₦${(item.price || 0).toLocaleString()}</td>
               </tr>`).join("")}
             </tbody>
           </table>

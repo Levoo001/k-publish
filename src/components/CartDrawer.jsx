@@ -16,6 +16,11 @@ const CartDrawer = () => {
     (sum, item) => sum + (item?.price || 0) * (item?.quantity || 0),
     0,
   );
+  const fullSubtotal = items.reduce(
+    (sum, item) =>
+      sum + (item?.fullPrice ?? item?.price ?? 0) * (item?.quantity || 0),
+    0,
+  );
   const totalQty = items.reduce((sum, i) => sum + (i?.quantity || 0), 0);
 
   const fmt = (price) =>
@@ -146,7 +151,12 @@ const CartDrawer = () => {
                         </button>
                       </div>
 
-                      <p className="text-sm font-bold text-primary font-poppins">
+                      <p className="text-sm font-bold text-primary font-poppins text-right">
+                        {item.fullPrice > item.price && (
+                          <span className="block text-xs font-normal text-slate-400 line-through">
+                            {fmt(item.fullPrice * item.quantity)}
+                          </span>
+                        )}
                         {fmt(item.price * item.quantity)}
                       </p>
                     </div>
@@ -166,10 +176,22 @@ const CartDrawer = () => {
                 <span>{totalQty} item{totalQty !== 1 ? "s" : ""}</span>
                 <span>{fmt(subtotal)}</span>
               </div>
-              <div className="flex justify-between items-baseline">
+              <div className="flex justify-between items-end">
                 <span className="text-sm font-poppins text-slate-700">Total</span>
-                <span className="text-xl font-bold font-playfair text-primary">{fmt(subtotal)}</span>
+                <span className="text-xl font-bold font-playfair text-primary text-right">
+                  {fullSubtotal > subtotal && (
+                    <span className="block text-xs font-normal font-poppins text-slate-400 line-through">
+                      {fmt(fullSubtotal)}
+                    </span>
+                  )}
+                  {fmt(subtotal)}
+                </span>
               </div>
+              {fullSubtotal > subtotal && (
+                <p className="text-right text-xs font-semibold text-green-600 font-poppins">
+                  You're saving {fmt(fullSubtotal - subtotal)}
+                </p>
+              )}
             </div>
 
             <p className="text-[11px] text-slate-400 font-poppins text-center -mt-1">

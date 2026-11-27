@@ -92,6 +92,11 @@ const SearchDrawer = () => {
                           </h3>
                           <p className="text-sm text-gray-500 font-poppins">
                             ₦{product.price?.toLocaleString()}
+                            {product.comparePrice > product.price && (
+                              <span className="ml-2 text-xs text-slate-400 line-through">
+                                ₦{product.comparePrice.toLocaleString()}
+                              </span>
+                            )}
                           </p>
                         </div>
                       </Link>
