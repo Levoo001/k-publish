@@ -52,9 +52,46 @@ export const useCartStore = create(
         })),
 
       clearCart: () => set({ items: [] }),
+
+      // Current store-wide sale ({ percentOff, endsAt } or null); not persisted.
+      sale: null,
+
+      // Items remember their full price and the sale % they were priced at,
+      // so a sale that starts, changes or ends after they were added is
+      // reflected before checkout. Items added before sales existed have no
+      // fullPrice and were priced at full price.
+      applySale: (sale) =>
+        set((state) => {
+          const percent = sale?.percentOff || 0;
+          return {
+            sale,
+            items: state.items.map((i) => {
+              if ((i.salePercent || 0) === percent) return i;
+              const fullPrice = i.fullPrice ?? i.price;
+              return {
+                ...i,
+                fullPrice,
+                salePercent: percent,
+                price: Math.round((fullPrice * (100 - percent)) / 100),
+              };
+            }),
+          };
+        }),
+
+      refreshSale: async () => {
+        try {
+          const res = await fetch("/api/store-sale");
+          if (!res.ok) return;
+          const data = await res.json();
+          get().applySale(data.sale);
+        } catch {
+          // Leave prices as they are if the sale status can't be fetched.
+        }
+      },
     }),
     {
       name: "kavan-cart",
+      partialize: (state) => ({ items: state.items }),
       storage: createJSONStorage(() =>
         typeof window !== "undefined"
           ? localStorage

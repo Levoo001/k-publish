@@ -50,13 +50,22 @@ export default function ProductPageClient({ product }) {
   const selectedColorStockNote = product.colorVariants?.find(
     (v) => v.color === selectedColor,
   )?.stockNote;
-  const unitPrice =
+  const priceFor = (base, extraColor, addOn) =>
     (isMultiColor
-      ? (Number(product.price) || 0) +
-        Math.max(0, selectedColors.length - 1) *
-          (Number(product.extraColorPrice) || 0)
-      : Number(product.price) || 0) +
-    (hasAddOn && addOnSelected ? Number(product.addOnPrice) || 0 : 0);
+      ? (Number(base) || 0) +
+        Math.max(0, selectedColors.length - 1) * (Number(extraColor) || 0)
+      : Number(base) || 0) +
+    (hasAddOn && addOnSelected ? Number(addOn) || 0 : 0);
+  const unitPrice = priceFor(
+    product.price,
+    product.extraColorPrice,
+    product.addOnPrice,
+  );
+  const fullUnitPrice = priceFor(
+    product.fullPrice ?? product.price,
+    product.fullExtraColorPrice ?? product.extraColorPrice,
+    product.fullAddOnPrice ?? product.addOnPrice,
+  );
 
   const colorSelectionLabel = isMultiColor
     ? selectedColors.join(", ")
@@ -250,6 +259,8 @@ export default function ProductPageClient({ product }) {
       id: product._id,
       name: product.name,
       price: unitPrice,
+      fullPrice: fullUnitPrice,
+      salePercent: product.salePercent || 0,
       image: cartImageUrl,
       selectedColor: composedSelectedColor,
       ...(isMultiColor ? { selectedColors } : {}),
@@ -509,14 +520,11 @@ export default function ProductPageClient({ product }) {
                   <p className="text-xl sm:text-2xl md:text-3xl font-bold text-primary font-poppins">
                     ₦{unitPrice.toLocaleString()}
                   </p>
-                  {!isMultiColor &&
-                    !addOnSelected &&
-                    product.comparePrice &&
-                    product.comparePrice > product.price && (
-                      <p className="text-base text-slate-400 line-through font-poppins">
-                        ₦{product.comparePrice.toLocaleString()}
-                      </p>
-                    )}
+                  {fullUnitPrice > unitPrice && (
+                    <p className="text-base text-slate-400 line-through font-poppins">
+                      ₦{fullUnitPrice.toLocaleString()}
+                    </p>
+                  )}
                 </div>
               </div>
               {isMultiColor && (

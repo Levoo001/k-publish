@@ -127,6 +127,11 @@ const FeaturedCollectionsCarousel = ({ products, onProductClick }) => {
                               </h3>
                               <p className="text-sm font-medium text-primary font-poppins">
                                 ₦{item.product.price.toLocaleString()}
+                                {item.product.comparePrice > item.product.price && (
+                                  <span className="ml-2 text-xs font-normal text-slate-400 line-through">
+                                    ₦{item.product.comparePrice.toLocaleString()}
+                                  </span>
+                                )}
                               </p>
                             </div>
                           </div>
@@ -202,6 +207,11 @@ const FeaturedCollectionsCarousel = ({ products, onProductClick }) => {
                   </h3>
                   <p className="text-sm font-medium text-primary font-poppins">
                     ₦{item.product.price.toLocaleString()}
+                    {item.product.comparePrice > item.product.price && (
+                      <span className="ml-2 text-xs font-normal text-slate-400 line-through">
+                        ₦{item.product.comparePrice.toLocaleString()}
+                      </span>
+                    )}
                   </p>
                 </div>
               </div>
@@ -595,6 +605,11 @@ export default function Home({ products }) {
                     </h3>
                     <p className="text-base font-medium text-primary font-poppins">
                       ₦{product.price.toLocaleString()}
+                      {product.comparePrice > product.price && (
+                        <span className="ml-2 text-sm font-normal text-slate-400 line-through">
+                          ₦{product.comparePrice.toLocaleString()}
+                        </span>
+                      )}
                     </p>
                   </div>
                 </div>

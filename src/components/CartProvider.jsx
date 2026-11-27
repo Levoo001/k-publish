@@ -1,12 +1,18 @@
 // src/components/CartProvider.jsx
 "use client";
 
-import { createContext, useContext, useState } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
+import { useCartStore } from "@/store/cart";
 
 const CartContext = createContext();
 
 export function CartProvider({ children }) {
   const [isCartOpen, setIsCartOpen] = useState(false);
+  const refreshSale = useCartStore((s) => s.refreshSale);
+
+  useEffect(() => {
+    refreshSale();
+  }, [refreshSale]);
 
   const openCart = () => setIsCartOpen(true);
   const closeCart = () => setIsCartOpen(false);

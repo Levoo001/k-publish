@@ -66,6 +66,11 @@ export default function ShopClient({ products }) {
               </h3>
               <p className="text-lg font-bold text-primary font-poppins">
                 ₦{product.price?.toLocaleString()}
+                {product.comparePrice > product.price && (
+                  <span className="ml-2 text-sm font-normal text-slate-400 line-through">
+                    ₦{product.comparePrice.toLocaleString()}
+                  </span>
+                )}
               </p>
 
               <button

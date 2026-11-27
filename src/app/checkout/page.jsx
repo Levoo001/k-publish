@@ -22,6 +22,9 @@ const labelClass =
 export default function CheckoutPage() {
   const router = useRouter();
   const cartItems = useCartStore((s) => s.items);
+  const sale = useCartStore((s) => s.sale);
+  const applySale = useCartStore((s) => s.applySale);
+  const refreshSale = useCartStore((s) => s.refreshSale);
 
   const [shippingRates, setShippingRates] = useState([]);
   const [selectedShipping, setSelectedShipping] = useState(null);
@@ -90,6 +93,10 @@ export default function CheckoutPage() {
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
+
+  useEffect(() => {
+    refreshSale();
+  }, [refreshSale]);
 
   useEffect(() => {
     fetch("/api/shipping-promotion")
@@ -237,6 +244,12 @@ export default function CheckoutPage() {
     ) {
       setFreeShippingUntil(null);
       alert("The free delivery promotion has ended. Shipping has been updated.");
+      return;
+    }
+
+    if (sale && new Date(sale.endsAt).getTime() <= Date.now()) {
+      applySale(null);
+      alert("The sale has ended. Your cart prices have been updated.");
       return;
     }
 

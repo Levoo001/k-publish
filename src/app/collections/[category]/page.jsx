@@ -110,7 +110,7 @@ export default async function CollectionPage({ params }) {
 
   if (!meta) notFound();
 
-  const allProducts = await client.fetch(productQuery, {}, { next: { revalidate: 3600 } });
+  const allProducts = await client.fetch(productQuery, {}, { next: { revalidate: 60 } });
   const products = filterByCategory(allProducts, category);
 
   return (

@@ -92,7 +92,7 @@ export default async function ProductPage({ params }) {
     const allProducts = await client.fetch(
       productQuery,
       {},
-      { next: { revalidate: 3600 } },
+      { next: { revalidate: 60 } },
     );
     // The strip scrolls horizontally, so it can carry more than a grid row.
     related = getRelatedProducts(product, allProducts, 12);
